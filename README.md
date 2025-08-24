@@ -148,7 +148,7 @@ Example command:
 ## Contact & Support
 
 For questions, issues, or collaboration, please contact:\
-- Your Name\
+- Harshil Walia
 - Email: [harshil21walia@gmail.com](mailto:harshil21walia@gmail.com){.email}\
 - GitHub: [Harshilwalia777](https://github.com/Harshilwalia777)
 
@@ -169,5 +169,10 @@ Automated update to README.md file.
 
 ---
 *Last updated: 2025-08-24 23:25:53*  
+Automated update to README.md file.
+
+
+---
+*Last updated: 2025-08-24 23:26:55*  
 Automated update to README.md file.
 
