@@ -75,7 +75,7 @@ Raw data files, phenotype tables, sample metadata.
 Data cleaning and preprocessing scripts.  
 Example command:  
 
-### 2. `PPT/`
+### 2. `PPT/`r
 
 *Presentation materials related to the project.*
 
@@ -149,8 +149,8 @@ Example command:
 
 For questions, issues, or collaboration, please contact:\
 - Your Name\
-- Email: [your.email\@example.com](mailto:your.email@example.com){.email}\
-- GitHub: [your-github-profile](https://github.com/your-github-profile)
+- Email: [harshil21walia@gmail.com](mailto:harshil21walia@gmail.com){.email}\
+- GitHub: [Harshilwalia777](https://github.com/Harshilwalia777)
 
 ------------------------------------------------------------------------
 
@@ -168,6 +168,6 @@ Automated update to README.md file.
 
 
 ---
-*Last updated: 2025-08-24 23:21:58*  
+*Last updated: 2025-08-24 23:25:53*  
 Automated update to README.md file.
 
