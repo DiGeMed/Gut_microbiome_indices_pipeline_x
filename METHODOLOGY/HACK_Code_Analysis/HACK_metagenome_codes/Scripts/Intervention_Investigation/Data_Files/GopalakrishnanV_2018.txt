@@ -1,26 +1,3 @@
-	body_site	study_condition	disease	age	age_category	country	non_westernized
-SAMEA104335965	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335964	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335963	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335962	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335961	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335960	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335959	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335958	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335957	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335956	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335955	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335954	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335953	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335952	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335951	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335950	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335949	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335948	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335947	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335946	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335945	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335944	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335943	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335942	stool	melanoma	melanoma;metastases	NA	adult	USA	no
-SAMEA104335941	stool	melanoma	melanoma;metastases	NA	adult	USA	no
+version https://git-lfs.github.com/spec/v1
+oid sha256:eb436440c8445c571adc105720f8bd71dba4a204a5a5ef236e67a8ddcfc66f54
+size 1750

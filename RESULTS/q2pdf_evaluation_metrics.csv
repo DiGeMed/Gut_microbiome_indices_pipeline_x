@@ -1,9 +1,3 @@
-"Metric","Value.0.531","Value.threshold","Value.Accuracy","Value.Sensitivity","Value.Specificity","Value.Pos.Pred.Value","Value.Pos.Pred.Value.1","Value.Kappa"
-"AUC",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
-"Best Threshold (Youden's index)",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
-"Accuracy",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
-"Sensitivity (Recall)",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
-"Specificity",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
-"Precision",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
-"F1 Score",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
-"Kappa",0.531,0.355,0.279,0.901,0.058,0.254,0.396,-0.022
+version https://git-lfs.github.com/spec/v1
+oid sha256:e2052d3343ddc34d8ba53579ec4e3d3881789a99fc74b2d565559b4c1270d485
+size 680

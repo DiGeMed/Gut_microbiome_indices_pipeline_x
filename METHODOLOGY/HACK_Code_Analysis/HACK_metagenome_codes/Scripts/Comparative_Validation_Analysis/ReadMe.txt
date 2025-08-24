@@ -1,4 +1,3 @@
-## Scripts directory
-This contains all the code files used for Comparative validation. The path of the every input and output file has been given without path.
-## Data_Files directory
-This contains all the input and output RData files from each of the script given in the 'Scripts' directory.
+version https://git-lfs.github.com/spec/v1
+oid sha256:dbeed9f38c50229011f09eefd78962046bcb0ce595222d7711f90952e6ff38db
+size 293

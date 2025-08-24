@@ -1,4 +1,3 @@
-## Scripts directory
-This contains all the code files used for the long-term stability analysis leading to the Stability Association Scores.
-## Data_Files directory
-This contains all the input and output RData files from each of the script given in the 'Scripts' directory.
+version https://git-lfs.github.com/spec/v1
+oid sha256:e3f0acc77bf0a98fb15dbef6f92a65abcdf1aa8ab7a78bf35d6b321181e5c8c1
+size 274

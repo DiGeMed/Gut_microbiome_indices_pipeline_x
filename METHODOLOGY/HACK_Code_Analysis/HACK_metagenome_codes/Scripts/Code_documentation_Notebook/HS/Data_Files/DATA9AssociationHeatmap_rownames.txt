@@ -1,19 +1,3 @@
-"x"
-"1" "Polyps"
-"2" "Resp_Infection"
-"3" "Hepatitis"
-"4" "Cirrhosis"
-"5" "Covid"
-"6" "T2D"
-"7" "Multiple_Sclerosis"
-"8" "Metabolic_Syndrome"
-"9" "Gut_Infection"
-"10" "CDI"
-"11" "ME_CFS"
-"12" "Schizophrenia"
-"13" "IBS"
-"14" "Behcets_Disease"
-"15" "Arthritis_Variants"
-"16" "Skin_Disorders"
-"17" "CVD"
-"18" "NAFLD_FLD"
+version https://git-lfs.github.com/spec/v1
+oid sha256:e06424d8492f3d0308c9940bda0b01ae5a4208a25f7fb73afaf557e93945901f
+size 318

@@ -1,4 +1,3 @@
-## Scripts directory
-This contains all the code files used for Functional Investigation related to HACKs. The path of the every input and output file has been given without path.
-## Data_Files directory
-This contains all the input and output RData files from each of the script given in the 'Scripts' directory.
+version https://git-lfs.github.com/spec/v1
+oid sha256:a7de692cb448841a9647d6e563458b6e2865e5bf8df9664c678e3f519710f151
+size 312

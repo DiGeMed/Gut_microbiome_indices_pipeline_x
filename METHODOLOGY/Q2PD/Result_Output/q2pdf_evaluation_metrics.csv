@@ -1,9 +1,3 @@
-"","Values"
-"AUC",0.531
-"threshold",0.355
-"Accuracy",0.279
-"Sensitivity",0.901
-"Specificity",0.058
-"Precision",0.254
-"F1_Score",0.396
-"Kappa",-0.022
+version https://git-lfs.github.com/spec/v1
+oid sha256:39988e3624857d2b1d1da39e746a74d1c2059660e4671a384dc4851746c6c96d
+size 158
