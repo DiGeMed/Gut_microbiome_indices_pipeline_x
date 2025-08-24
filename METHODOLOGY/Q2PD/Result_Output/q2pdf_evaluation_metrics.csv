@@ -1,0 +1,9 @@
+"","Values"
+"AUC",0.531
+"threshold",0.355
+"Accuracy",0.279
+"Sensitivity",0.901
+"Specificity",0.058
+"Precision",0.254
+"F1_Score",0.396
+"Kappa",-0.022

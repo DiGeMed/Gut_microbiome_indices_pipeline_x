@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>An R Markdown document converted from Core_association_Part1.ipynb</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Core_test_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Core_test_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Core_test_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Core_test_files/libs/quarto-html/popper.min.js"></script>
+<script src="Core_test_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Core_test_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Core_test_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Core_test_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Core_test_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Core_test_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Core_test_files/libs/bootstrap/bootstrap-bb462d781dde1847d9e3ccf7736099dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">An R Markdown document converted from Core_association_Part1.ipynb</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="core-association-study-on-the-n-201-taxa" class="level1">
+<h1>Core Association Study on the N = 201 taxa</h1>
+<pre class="{r}"><code>library(compositions)
+library(igraph)
+#library(metap)
+library(robumeta)
+library(metafor)
+library(dplyr)
+library(effsize)
+library(MASS)
+library(gplots)
+library(RColorBrewer)
+library(sfsmisc)
+library(pcaPP)
+library(psych)
+library(dendextend)
+library(gplots)
+library(RColorBrewer)
+library(pROC)
+library(randomForest)
+library(gtools)
+library(vegan)
+library(ade4)
+library(effsize)
+library(ggplot2)
+library(pcaPP)
+library(ggrepel)
+library(adegraphics)
+library(ccrepe)</code></pre>
+<pre class="{r}"><code>install.packages("qqconf")
+install.packages("metap")</code></pre>
+<pre class="{r}"><code># Install BiocManager if not present
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+# Install Bioconductor packages
+BiocManager::install(c("multtest", "ccrepe"))
+
+# Install CRAN packages
+cran_packages &lt;- c(
+  "metap", "robumeta", "metafor", "dplyr", "effsize", "MASS",
+  "gplots", "RColorBrewer", "sfsmisc", "pcaPP", "psych",
+  "dendextend", "pROC", "randomForest", "gtools", "vegan",
+  "ade4", "ggplot2", "ggrepel", "adegraphics"
+)
+
+install.packages(cran_packages)</code></pre>
+<pre class="{r}"><code># setwd("../Core_Association_Analysis/")
+load("data files/CoreInf_SpProfile_Metadata.RData")</code></pre>
+<pre class="{r}"><code>load("../CS/data files/CoreInf_SpProfile.RData")</code></pre>
+<section id="meta-data-of-72-study-cohort-containing-information-of-samples-of-both-amplicon-and-16s-rna" class="level2">
+<h2 class="anchored" data-anchor-id="meta-data-of-72-study-cohort-containing-information-of-samples-of-both-amplicon-and-16s-rna">Meta data of 72 study cohort containing information of samples of both Amplicon and 16S RNA</h2>
+<pre class="{r}"><code>CoreInf_Metadata
+print(dim(CoreInf_Metadata))
+str(CoreInf_Metadata)</code></pre>
+<section id="coreinf_spprofile-is-the-abundance-matrix-of-the-samples-vs-taxa-and-using-tool-metaphlan-for-wgs-and-spingo-for-amplicon" class="level3">
+<h3 class="anchored" data-anchor-id="coreinf_spprofile-is-the-abundance-matrix-of-the-samples-vs-taxa-and-using-tool-metaphlan-for-wgs-and-spingo-for-amplicon">CoreInf_SpProfile is the abundance matrix of the samples vs taxa and using tool metaphlan for WGS and spingo for amplicon</h3>
+<pre class="{r}"><code>head(CoreInf_SpProfile)
+print(dim(CoreInf_SpProfile))</code></pre>
+<pre class="{r}"><code>load("data files/NewGutAssociatedSpecies.RData")</code></pre>
+</section>
+<section id="newgutassociatedspecies-contains-the-vector-of-201-taxa-species" class="level3">
+<h3 class="anchored" data-anchor-id="newgutassociatedspecies-contains-the-vector-of-201-taxa-species">NewGutAssociatedSpecies contains the vector of 201 taxa species</h3>
+<pre class="{r}"><code>length(NewGutAssociatedSpecies)
+NewGutAssociatedSpecies[1:10]</code></pre>
+<pre class="{r}"><code>CoreInf_SpProfile$sample_id &lt;- rownames(CoreInf_SpProfile)
+# left join to match the sample ids of CoreInf_SpProfile from the CoreInf_Metadata to include the sample id and study name in the column of CoreInf_SpProfile
+CoreInf_SpProfile &lt;- left_join(CoreInf_SpProfile,CoreInf_Metadata[,c("sample_id","study_name")],by = "sample_id")
+tail(CoreInf_SpProfile)</code></pre>
+<pre class="{r}"><code>CoreInf_SpProfile &lt;- data.frame(CoreInf_SpProfile)
+rownames(CoreInf_SpProfile) &lt;- CoreInf_SpProfile$sample_id
+CoreInf_SpProfile$sample_id &lt;- NULL</code></pre>
+<pre class="{r}"><code>head(CoreInf_SpProfile)</code></pre>
+<pre class="{r}"><code># some of the sample names are not maching due to extension of study name in sample name, so add manually the stduy name
+CoreInf_SpProfile$study_name &lt;- ifelse(is.na(CoreInf_SpProfile$study_name),"RampelliS_2015", CoreInf_SpProfile$study_name)</code></pre>
+</section>
+</section>
+</section>
+<section id="r-approach-remove-renormalise-relate" class="level1">
+<h1>3R approach (Remove, Renormalise, Relate)</h1>
+<p><img src="gr1_lrg.jpg" height="900px" width="900px"></p>
+<pre class="{r}"><code># create the function for finding core influencers
+keystoneInfluence &lt;- function(All_species_Profile, species_for_core_finding) {
+  
+  ## Create an empty list to store the dfs, one df for one study which will be generated after the analysis
+  output_all_stdy_dfs &lt;- list()
+  
+  ## Create an empty list to store the species which have abundance above 70%
+  all_dataset_prevalent_species &lt;- list()
+  
+  ## Extract the unique study_names from the species profile
+  unique_study_names &lt;- unique(All_species_Profile$study_name)
+  
+  countn &lt;- 1
+  ## Add the for loop on study_names
+  for (stdy in unique_study_names[1]) {
+    tryCatch({
+      print(paste0("############## ",countn," ",stdy, " #################"))
+      countn &lt;- countn + 1
+      
+      # separate species_profile for one study
+      one_species_prof &lt;- All_species_Profile[which(All_species_Profile$study_name == stdy),]
+      
+      # remove study_name column from the species_profile
+      one_species_prof &lt;- one_species_prof[, !(colnames(one_species_prof) %in% c("study_name"))]
+      
+      # Replace NA value with 0 if any present in species_profile of current study
+      one_species_prof[is.na(one_species_prof)] &lt;- 0
+      
+      ## Storing the species which are detected in at least 70% samples
+      all_dataset_prevalent_species[[stdy]] &lt;- compute_prevalent_single_data(one_species_prof, 0.70)
+      
+      # Normalize the species_profile of current study
+      one_species_prof_norm &lt;- one_species_prof / rowSums(one_species_prof)
+      
+      # Replace NA value with 0 if any present in species_profile of current study
+      one_species_prof_norm[is.na(one_species_prof_norm)] &lt;- 0
+      
+      # remove rows whose row sums is 0
+      one_species_prof_norm &lt;- one_species_prof_norm[rowSums(one_species_prof_norm) &gt; 0, ]
+      
+      # Filter only species that are present in species_for_core_finding (New species associated with gut)
+      inputData &lt;- one_species_prof_norm[, species_for_core_finding]
+      
+      ## Run the ENV-Fit on each species 
+      # count &lt;- 1
+      
+      # Create an empty dataframe to store the p-value and r value for each species for current study
+      summary_envfit_onestudy &lt;- as.data.frame(matrix(NA, nrow = length(species_for_core_finding), ncol = 2))
+      colnames(summary_envfit_onestudy) &lt;- c("r2", "p-value")
+      rownames(summary_envfit_onestudy) &lt;- species_for_core_finding
+      
+      ## Loop over the species in species_for_core_finding to find the ENV-Fit results.
+      for (species in species_for_core_finding) {
+        tryCatch({
+          # printed &lt;- paste0("#####################", count, " ", stdy, " ", species, "###########################")
+          # count &lt;- count + 1
+          # print(printed)
+          
+          # removing selected species (1R)
+          colIndex &lt;- which(colnames(inputData) == species)
+          newData &lt;- inputData[, -colIndex]
+          
+          # removing empty rows
+          newData &lt;- newData[which(rowSums(newData) != 0), ]
+          #print(dim(newData))
+          
+          # normalizing the data (2R)
+          newData &lt;- newData / rowSums(newData)
+          
+          # checking if the data got renormalized
+          cat(length(which(rowSums(newData) == 0)))
+          
+          #cat("Creating distance matrix\n")
+          distanceMatrix &lt;- vegdist(newData, method = "bray")
+          
+          #print("distance matrix done")
+          #cat("Creating dudi.pco\n")
+          
+          pco &lt;- dudi.pco(distanceMatrix, scannf = FALSE)
+          
+          #print("pco is created")
+          pcoPointsDf &lt;- pco$li
+          
+          #cat("Generating model\n") (3R)
+          # since, empty rows are removed the rownames(newData) are specifically mentioned to make sure the sample sequence is same while running the model
+          model &lt;- envfit(pcoPointsDf ~ inputData[rownames(newData), species])
+          
+          check &lt;- as.data.frame(t(c(model$vector$r, model$vector$pvals)))
+          colnames(check) &lt;- c("r2", "p-value")
+          
+          summary_envfit_onestudy[species, "r2"] &lt;- check[1, "r2"]
+          summary_envfit_onestudy[species, "p-value"] &lt;- check[1, "p-value"]
+          
+          #cat(species, "done\n")
+        }, error = function(e) {
+          cat("Error in processing species:", species, "in study:", stdy, "\n")
+          print(e)
+        })
+      }
+      cat(" done", "\n")
+      output_all_stdy_dfs[[stdy]] &lt;- summary_envfit_onestudy
+      gc()
+    }, error = function(e) {
+      cat("Error in processing study:", stdy, "\n")
+      print(e)
+    })
+  }
+  final_output_list &lt;- list(ENV_fit_summary = output_all_stdy_dfs, all_dataset_prevalent_species = all_dataset_prevalent_species)
+  return(final_output_list)
+}</code></pre>
+<pre class="{r}"><code># Create the function for finding species in one study that have prevalance more or equal to 70%
+compute_prevalent_single_data &lt;- function(data,threshold){
+  detection_percentage &lt;- colSums(apply(data,2,function(x)(ifelse(x&gt;0,1,0))))/nrow(data)
+  highly_detected &lt;- names(which(detection_percentage&gt;=threshold))
+  return(highly_detected)
+}</code></pre>
+<pre class="{r}"><code>new_keystonenfl &lt;- keystoneInfluence(CoreInf_SpProfile,selected_species)
+all_study_wise_keystone &lt;- new_keystoneInfl[["ENV_fit_summary"]]
+all_study_wise_keystone</code></pre>
+</section>
+<section id="breakdown-of-the-3r-code" class="level1">
+<h1>Breakdown of the 3R code</h1>
+<pre class="{r}"><code># Suppose one
+one_species_prof &lt;- CoreInf_SpProfile[CoreInf_SpProfile$study_name == "AG", ]
+head(one_species_prof)</code></pre>
+<pre class="{r}"><code>one_species_prof &lt;- one_species_prof[, !(colnames(one_species_prof) %in% c("study_name"))]
+head(one_species_prof)</code></pre>
+<pre class="{r}"><code>one_species_prof[is.na(one_species_prof)] &lt;- 0
+head(one_species_prof)</code></pre>
+<pre class="{r}"><code>all_dataset_prevalent_species&lt;-list()
+all_dataset_prevalent_species[["AG"]] &lt;- compute_prevalent_single_data(one_species_prof, 0.70)
+print(all_dataset_prevalent_species)
+length(all_dataset_prevalent_species$AG)</code></pre>
+<pre class="{r}"><code>selected_species &lt;-  intersect(colnames(CoreInf_SpProfile),NewGutAssociatedSpecies)
+selected_species[1:10]
+length(selected_species)</code></pre>
+<pre class="{r}"><code>one_species_prof_norm &lt;- one_species_prof / rowSums(one_species_prof) # Normalise
+tail(one_species_prof_norm)</code></pre>
+<pre class="{r}"><code>one_species_prof_norm[is.na(one_species_prof_norm)] &lt;- 0
+one_species_prof_norm &lt;- one_species_prof_norm[rowSums(one_species_prof_norm) &gt; 0, ]
+tail(one_species_prof_norm)</code></pre>
+<pre class="{r}"><code>inputData &lt;- one_species_prof_norm[, selected_species]</code></pre>
+<pre class="{r}"><code>inputData</code></pre>
+<pre class="{r}"><code>summary_envfit_onestudy &lt;- as.data.frame(matrix(NA, nrow = length(selected_species), ncol = 2))
+colnames(summary_envfit_onestudy) &lt;- c("r2", "p-value")
+rownames(summary_envfit_onestudy) &lt;- selected_species</code></pre>
+<pre class="{r}"><code>head(summary_envfit_onestudy)</code></pre>
+</section>
+<section id="r-remove-approach" class="level1">
+<h1><code>1R</code> Remove Approach</h1>
+</section>
+<section id="r-renormalise-approach" class="level1">
+<h1><code>2R</code> Renormalise Approach</h1>
+<pre class="{r}"><code>colIndex &lt;- which(colnames(inputData) == "Bacteroides_vulgatus")
+newData &lt;- inputData[, -colIndex] #1R
+newData &lt;- newData[which(rowSums(newData) != 0), ]
+newData &lt;- newData / rowSums(newData) #2R</code></pre>
+<pre class="{r}"><code>newData</code></pre>
+<pre class="{r}"><code>#calculting the bray distance of the renormalised data
+distanceMatrix &lt;- vegdist(newData, method = "bray")
+pco &lt;- dudi.pco(distanceMatrix, scannf = FALSE)
+pcoPointsDf &lt;- pco$li</code></pre>
+<pre class="{r}"><code># Load necessary library
+library(ggplot2)
+
+# Assuming 'pcoPointsDf' is already created
+# If your samples have names, add them as a column
+
+pcoPointsDf$Sample &lt;- rownames(pcoPointsDf)
+
+# Plot using ggplot2
+ggplot(pcoPointsDf, aes(x = A1, y = A2)) +
+  geom_point(color = "steelblue", size = 3) +
+  # geom_text(aes(label = Sample), vjust = -1, size = 3) +
+  labs(
+    title = "PCoA Plot (Bray-Curtis Distance)",
+    x = "PCoA Axis 1",
+    y = "PCoA Axis 2"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    text = element_text(size = 12)
+  )</code></pre>
+<pre class="{r}"><code>pcoPointsDf</code></pre>
+<p><code>{r, results="hide"} distanceMatrix</code></p>
+<pre class="{r}"><code>model &lt;- envfit(pcoPointsDf ~ inputData[rownames(newData), "Bacteroides_vulgatus"])</code></pre>
+<pre class="{r}"><code>library(vegan)
+library(ggplot2)
+
+# 1. Compute Bray-Curtis distance
+distanceMatrix &lt;- vegdist(newData, method = "bray")
+
+# 2. Run PCoA using cmdscale (since Bray-Curtis is non-Euclidean)
+pcoa_result &lt;- cmdscale(distanceMatrix, eig = TRUE, k = 2)  # k = dimensions
+pcoPointsDf &lt;- as.data.frame(pcoa_result$points)
+colnames(pcoPointsDf) &lt;- c("PCoA1", "PCoA2")
+pcoPointsDf$Sample &lt;- rownames(pcoPointsDf)
+
+# 3. Add taxon abundance
+pcoPointsDf$TaxonAbundance &lt;- inputData[rownames(newData), "Bacteroides_vulgatus"]
+
+# 4. Run envfit using full PCoA object
+model &lt;- envfit(pcoa_result, inputData[rownames(newData), "Bacteroides_vulgatus", drop = FALSE])
+
+# 5. Extract vector coordinates
+vec &lt;- scores(model, display = "vectors")
+vec_df &lt;- as.data.frame(vec)
+vec_df$taxon &lt;- rownames(vec_df)</code></pre>
+<pre class="{r}"><code>ggplot() +
+  # Points colored by taxon abundance
+  geom_point(data = pcoPointsDf, aes(x = PCoA1, y = PCoA2, color = TaxonAbundance), size = 3) +
+  scale_color_gradient(low = "lightblue", high = "darkred") +
+  
+  # Arrow from envfit
+  geom_segment(data = vec_df,
+               aes(x = 0, y = 0, xend = Dim1 * 1.5, yend = Dim2 * 1.5),
+               arrow = arrow(length = unit(0.3, "cm")), color = "black") +
+  
+  # Taxon name label at arrow tip
+  geom_text(data = vec_df,
+            aes(x = Dim1 * 1.6, y = Dim2 * 1.6, label = taxon),
+            size = 4, hjust = 0.5, vjust = 1) +
+  
+  # Labels and theme
+  labs(title = "PCoA (Bray-Curtis) with Taxon Association",
+       color = "B. vulgatus abundance",
+       x = "PCoA Axis 1", y = "PCoA Axis 2") +
+  theme_minimal()</code></pre>
+<pre class="{r}"><code>vec_df</code></pre>
+<p><code>{r, results="hide"} inputData[, "Bacteroides_vulgatus"]</code></p>
+<pre class="{r}"><code>check &lt;- as.data.frame(t(c(model$vector$r, model$vector$pvals)))</code></pre>
+<pre class="{r}"><code>check</code></pre>
+<pre class="{r}"><code>colnames(check) &lt;- c("r2", "p-value")
+summary_envfit_onestudy["Bacteroides_vulgatus", "r2"] &lt;- check[1, "r2"]
+summary_envfit_onestudy["Bacteroides_vulgatus", "p-value"] &lt;- check[1, "p-value"]</code></pre>
+<pre class="{r}"><code>summary_envfit_onestudy</code></pre>
+<pre class="{r}"><code>load("data files/CoreInfluencers_3Dfs.RData")</code></pre>
+<pre class="{r}"><code>r2Df_new</code></pre>
+<pre class="{r}"><code>prDf_new</code></pre>
+<pre class="{r}"><code># Makr the r2Df_new as ranked df
+rank_scale=function(x)
+{
+  # x &lt;- rank(x);
+  y &lt;- (rank(x)-min(rank(x)))/(max(rank(x))-min(rank(x)));
+  y &lt;- ifelse(is.nan(y),0,y)
+  return(y);
+}</code></pre>
+<pre class="{r}"><code>r2Df_new_ranked = as.data.frame(apply(r2Df_new,2,rank_scale))</code></pre>
+<pre class="{r}"><code>r2Df_new_ranked</code></pre>
+<pre class="{r}"><code>## Function for prevalance
+prevalence_function &lt;- function(All_species_profile,species_to_check,studies){
+  
+  prevalentDf= as.data.frame(matrix(NA, nrow= length(species_to_check), ncol= length(studies)))
+  rownames(prevalentDf)= species_to_check
+  colnames(prevalentDf)= studies
+  
+  stCount=1
+  for(stdy in colnames(prevalentDf))
+  {
+    print(paste0("##### ",stCount," ",stdy," #####"))
+    stCount= stCount+1
+    
+    # separate species_profile for one study
+    one_species_prof &lt;- All_species_profile[which(All_species_profile$study_name == stdy),]
+    
+    # remove study_name column from the species_profile
+    one_species_prof &lt;- one_species_prof[, !(colnames(one_species_prof) %in% c("study_name"))]
+    
+    # Replace NA value with 0 if any present in species_profile of current study
+    one_species_prof[is.na(one_species_prof)] &lt;- 0
+    
+    # Remove the rows that have zero rowsums
+    one_species_prof &lt;- one_species_prof[which(rowSums(one_species_prof)!=0),]
+    
+    # Remove the columns that have zero colsums
+    one_species_prof &lt;- one_species_prof[,which(colSums(one_species_prof)!=0)]
+    
+    currStudy= as.data.frame(t(apply(one_species_prof,1,function(x)(ifelse(x&gt;0,1,0)))))
+    
+    for(species in rownames(prevalentDf))
+    {
+      if(species %in% colnames(currStudy))
+      {
+        prevalentDf[species,stdy]= sum(currStudy[,species])/nrow(currStudy)
+      }
+      else
+      {
+        prevalentDf[species,stdy]=0
+      }
+      
+    }
+  }
+  return(prevalentDf)
+}</code></pre>
+<pre class="{r}"><code>prevalentDf_new &lt;- prevalence_function(CoreInf_SpProfile,selected_species,unique(CoreInf_SpProfile$study_name))</code></pre>
+<pre class="{r}"><code>prevalentDf_new</code></pre>
+<pre class="{r}"><code>CoreKeyStoneDf &lt;- data.frame(apply(r2Df_new_ranked,2,function(x)(ifelse(x&gt;=0.70,1,0))) * apply(prevalentDf_new,2,function(x)(ifelse(x&gt;=0.65,1,0))))
+
+# add the detection column in CoreKeyStone_df
+CoreKeyStoneDf$detection &lt;- rowSums(CoreKeyStoneDf)
+CoreKeyStoneDf &lt;- CoreKeyStoneDf[order(CoreKeyStoneDf$detection, decreasing = TRUE), ]
+CoreKeyStoneDf$species &lt;- rownames(CoreKeyStoneDf)
+
+# Adding Influence_score using Rank_Scale function
+CoreKeyStoneDf$Influence &lt;- (CoreKeyStoneDf$detection)/72
+CoreKeyStoneDf$Influence &lt;- rank_scale(CoreKeyStoneDf$Influence)
+
+# Note: Don't use study wise prevalant specie sgenerated uisng core key stone function from new_keystoneInfl dataframe (Bcos it is based on 70% prevalance but we have used 65% now)
+
+# Extract the species and their Influence score in new df
+Influence_Score_df &lt;- CoreKeyStoneDf[,73:75]
+Influence_Score_df[]</code></pre>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
