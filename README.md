@@ -62,27 +62,24 @@ The project is organized as follows:
 
         -   plots study-wise data stacked bar graph.
 
-------------------------------------------------------------------------
 ### 2. DATA
 
-- **Description:**  
-Primary datasets, including phenotype data, raw counts, metadata, and curated scores.
+-   **Description:**\
+    Primary datasets, including phenotype data, raw counts, metadata, and curated scores.
 
-- **Inputs:**  
-Raw data files, phenotype tables, sample metadata.
+-   **Inputs:**\
+    Raw data files, phenotype tables, sample metadata.
 
-- **How to Run:**  
-Data cleaning and preprocessing scripts.  
-Example command:  
+-   **How to Run:**\
+    Data cleaning and preprocessing scripts.\
+    Example command:
 
-### 2. `PPT/`r
+### 2. `PPT/`
 
 *Presentation materials related to the project.*
 
--   **Slides:**
-    -   List slide decks or presentation files here
--   **Summary:**
-    -   Key points or notes about the presentations
+-   **CANVA LINK**
+    -   Contains the Link to the Presentation
 
 ------------------------------------------------------------------------
 
@@ -97,22 +94,17 @@ Example command:
 *Reports and documentation generated during the project.*
 
 -   **Documents:**
-    -   List major report files
+    -   Quantifiable Assessment Of Gut Microbiome.pdf
+    -   Quantifiable Assessment Of Gut Microbiome.docx
 -   **Purpose:**
-    -   Describe what information each report contains
--   **How to Use:**
-    -   Instructions on how to interpret or generate the reports if applicable
-
-------------------------------------------------------------------------
+    -   Comprehensive progress report includes Introduction, Methodology, Results and References.
 
 ### 5. `RESEARCH PAPERS/`
 
-*Collection of research papers or publications relevant to the project.*
+*Collection research papers or publications relevant to the project.*
 
 -   **Papers:**
-    -   List paper titles or files here
--   **Summary:**
-    -   Key findings or relevance to the current project
+    -   Contains all the relevant research papers related to Gut Microbiome.
 
 ------------------------------------------------------------------------
 
@@ -121,35 +113,14 @@ Example command:
 *Contains result files and data outputs from analysis.*
 
 -   **Data files:**
-    -   List important results files/folders here
--   **How to interpret:**
-    -   Notes for understanding result data
--   **Visualization:**
-    -   Links or instructions to plots or visual summaries
-
-------------------------------------------------------------------------
-
-## How to Use This Project
-
-1.  **Prepare input files:**\
-    Describe what inputs are needed and where to place them.
-
-2.  **Run analyses:**\
-    Step-by-step commands and scripts to run, with expected outputs.
-
-3.  **Check results:**\
-    How and where to find result files.
-
-4.  **Additional notes:**\
-    Any environment setup, dependencies, or requirements.
+    -   Contains all the plots and pdfs of the results
 
 ------------------------------------------------------------------------
 
 ## Contact & Support
 
 For questions, issues, or collaboration, please contact:\
-- Harshil Walia
-- Email: [harshil21walia@gmail.com](mailto:harshil21walia@gmail.com){.email}\
+- Harshil Walia - Email: [harshil21walia\@gmail.com](mailto:harshil21walia@gmail.com){.email}\
 - GitHub: [Harshilwalia777](https://github.com/Harshilwalia777)
 
 ------------------------------------------------------------------------
@@ -165,14 +136,9 @@ Specify the license terms if applicable.
 ---
 *Last updated: 2025-08-24 23:19:28*  
 Automated update to README.md file.
-
+---
 
 ---
-*Last updated: 2025-08-24 23:25:53*  
-Automated update to README.md file.
-
-
----
-*Last updated: 2025-08-24 23:26:55*  
+*Last updated: 2025-08-25 11:47:53*  
 Automated update to README.md file.
 
