@@ -224,12 +224,6 @@ For questions, issues, or collaboration, please contact:\
 
 ------------------------------------------------------------------------
 
-## License
-
-Specify the license terms if applicable.
-
-------------------------------------------------------------------------
-
 *This README was generated to provide clear guidance for users and collaborators. Fill in details in each section to ensure completeness and clarity.*
 
 *Last updated: 2025-08-24 23:19:28*\
