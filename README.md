@@ -169,6 +169,8 @@ The project is organized as follows:
     -   
 
         ## Finally, run q2pd_evaluation_plots_and_metrics to get the evaluation plots and table.
+        
+------------------------------------------------------------------
 
 ### 2. `PPT/`
 
