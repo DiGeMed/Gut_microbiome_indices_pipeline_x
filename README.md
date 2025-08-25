@@ -95,7 +95,7 @@ The project is organized as follows:
 
 -   **Pipeline Flowchart:**
 
-    ![[***Health Indices Flowchart***]{.underline}](RESULTS/Flowchart_Health_Indices.png)
+    ![[***Health Indices Flowchart***]{.underline}](Flowchart_Health_Indices.png)
 
 -   **Inputs:**\
     Species abundance tables, clinical metadata.
