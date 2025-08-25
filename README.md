@@ -65,21 +65,118 @@ The project is organized as follows:
 ### 2. DATA
 
 -   **Description:**\
-    Primary datasets, including phenotype data, raw counts, metadata, and curated scores.
+    Containing datasets of CuratedMetagenomicData taxnomic files of gut microbiomes.
 
 -   **Inputs:**\
-    Raw data files, phenotype tables, sample metadata.
+    Raw data files, phenotype tables, and sample metadata.
 
--   **How to Run:**\
-    Data cleaning and preprocessing scripts.\
-    Example command:
+### 3. HACK_Code_Analysis
+
+-   **Description:**\
+    Scripts and notebooks for calculating the HACK Index.
+
+-   **Inputs:**
+
+    -   Specific RData files are provided in the data files folder along with the script folder
+    -   Scripts folder, such as CS, SS, HS, are the main ones to generate to get HACK scores
+
+-   **How to Run:**
+
+    -   Navigate to the desired script folder and run analysis scripts.
+
+-   **Output:**
+
+    -   Output of results will be in the form of R dataframes and can be saved in CSV files.
+
+### 4. Health_indices_pipeline
+
+-   **Description:**\
+    Pipeline for calculating health indices based on microbiome data.
+
+-   **Pipeline Flowchart:**
+
+    ![[***Health Indices Flowchart***]{.underline}](RESULTS/Flowchart_Health_Indices.png)
+
+-   **Inputs:**\
+    Species abundance tables, clinical metadata.
+
+-   **How to Run:**
+
+    -   Open the Indices_output.R file to run the pipeline.
+    -   If the taxonomic profile is large, then use the batch_processing script, present in CuratedMetagenomicData
+
+-   **Output:**\
+    Calculated health indices CSV output file.
+
+### 5. LIME AND SHAP
+
+-   **Description:**
+
+    -   Interpretability analyses using LIME and SHAP methods on predictive models. - Here used Random Forest to implement the LIME and SHAP.
+
+-   **Inputs:**
+
+    -   curated_score_data_final.csv
+
+-   **How to Run:**
+
+    -   Jupyter Notebook for generating interpretability reports.
+
+-   **OUTPUTS**
+
+    -   plots and evaluation metric in form of pdfs and table.
+
+### 6. Mlxtrend and Learning Curve
+
+-   **Description:**
+
+    -   Scripts related to model training trends and learning curve evaluations.
+
+-   **Inputs:**
+
+    ```         
+    -   curated_score_data_final.csv
+    ```
+
+-   **How to Run:**
+
+    ```         
+    -   Notebook with comments is there to implement the Mlxtrend
+    ```
+
+-   **OUTPUTS**
+
+    -   give plots in pdf format.
+
+### 7. Q2PD (q2-predict_dysbiosis)
+
+-   **Description:**
+
+    -   Latest 2025 health index to assess healthy vs diseased samples.
+
+-   **Repository:**\
+    For detailed code and usage, visit the [q2-predict-dysbiosis GitHub repository](https://github.com/Kizielins/q2-predict-dysbiosis).
+
+-   **Inputs:**\
+    Stratified and Unstratified Pathway abundance tables and sample metadata.
+
+-   **How to Run:**
+
+    -   Process the input data from curatedMetagenomicDatabase using data extraction.R script
+
+    -   Then run the Q2PD_results.ipynb notebook to save the result dataframe.
+
+    -   
+
+        ## Finally, run q2pd_evaluation_plots_and_metrics to get the evaluation plots and table.
 
 ### 2. `PPT/`
 
 *Presentation materials related to the project.*
 
 -   **CANVA LINK**
-    -   Contains the Link to the Presentation
+
+    -   Contains the Link to the Presentation in CANVA Platform.
 
 ------------------------------------------------------------------------
 
@@ -133,12 +230,15 @@ Specify the license terms if applicable.
 
 *This README was generated to provide clear guidance for users and collaborators. Fill in details in each section to ensure completeness and clarity.*
 
----
-*Last updated: 2025-08-24 23:19:28*  
+*Last updated: 2025-08-24 23:19:28*\
 Automated update to README.md file.
----
+
+------------------------------------------------------------------------
+
+*Last updated: 2025-08-25 11:47:53*\
+Automated update to README.md file.
 
 ---
-*Last updated: 2025-08-25 11:47:53*  
+*Last updated: 2025-08-25 12:31:49*  
 Automated update to README.md file.
 
