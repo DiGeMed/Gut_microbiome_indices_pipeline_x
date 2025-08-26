@@ -1,0 +1,225 @@
+{
+  "METHODOLOGY\\Health_indices_pipeline\\python_script\\merge_metaphlan_tables.py": [
+    {
+      "type": "FunctionDef",
+      "name": "merge",
+      "md_content": [],
+      "code_start_line": 11,
+      "code_end_line": 44,
+      "params": [
+        "aaastrIn",
+        "ostm",
+        "gtdb"
+      ],
+      "have_return": true,
+      "code_content": "def merge(aaastrIn, ostm, gtdb):\n    \"\"\"\n    Outputs the table join of the given pre-split string collection.\n\n    :param  aaastrIn:   One or more split lines from which data are read.\n    :type   aaastrIn:   collection of collections of string collections\n    :param  ostm:       Output stream to which matched rows are written.\n    :type   ostm:       output stream\n    \"\"\"\n\n    listmpaVersion = set()\n    profiles_list = []\n    merged_tables = None\n\n    for f in aaastrIn:\n        headers = [x.strip() for x in takewhile(lambda x: x.startswith('#'), open(f))]\n        if not headers:\n            print(f\"merge_metaphlan_tables: file {f} has no headers with metaphlan version or is improperly formatted.\")\n            return\n        listmpaVersion.add(headers[0])\n        names = headers[-1].split('#')[1].strip().split('\\t')\n\n        if len(listmpaVersion) > 1:\n            print('merge_metaphlan_tables: profiles from differrent versions of MetaPhlAn, please profile your '\n                  'samples using the same MetaPhlAn version.\\n')\n            return\n            \n        iIn = pd.read_csv(f, sep='\\t', skiprows=len(headers), names=names, usecols=[0,2] if not gtdb else range(2), index_col=0)\n        profiles_list.append(pd.Series(data=iIn['relative_abundance'], index=iIn.index,\n                                       name=os.path.splitext(os.path.basename(f))[0].replace('_profile', '')))\n\n    merged_tables = pd.concat([merged_tables, pd.concat(profiles_list, axis=1).fillna(0)], axis=1).fillna(0)\n    ostm.write(list(listmpaVersion)[0]+'\\n')\n    merged_tables.to_csv(ostm, sep='\\t')\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [
+        "METHODOLOGY\\Health_indices_pipeline\\python_script\\merge_metaphlan_tables.py/main"
+      ],
+      "reference_who": [],
+      "special_reference_type": []
+    },
+    {
+      "type": "FunctionDef",
+      "name": "main",
+      "md_content": [],
+      "code_start_line": 62,
+      "code_end_line": 76,
+      "params": [],
+      "have_return": true,
+      "code_content": "def main( ):\n    args = argp.parse_args()\n\n    if args.l:\n        args.aistms = [x.strip().split()[0] for x in open(args.l)]\n\n    if not args.aistms:\n        print('merge_metaphlan_tables: no inputs to merge!')\n        return\n\n    if args.o and os.path.exists(args.o) and not args.overwrite:\n        print('merge_metaphlan_tables: output file \"{}\" exists, specify the --overwrite param to ovrewrite it!'.format(args.o))\n        return\n\n    merge(args.aistms, open(args.o, 'w') if args.o else sys.stdout, args.gtdb_profiles)\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [],
+      "reference_who": [
+        "METHODOLOGY\\Health_indices_pipeline\\python_script\\merge_metaphlan_tables.py/merge"
+      ],
+      "special_reference_type": [
+        false
+      ]
+    }
+  ],
+  "METHODOLOGY\\Q2PD\\scripts\\q2_predict_dysbiosis.py": [
+    {
+      "type": "FunctionDef",
+      "name": "list_intersection",
+      "md_content": [],
+      "code_start_line": 20,
+      "code_end_line": 22,
+      "params": [
+        "lst1",
+        "lst2"
+      ],
+      "have_return": true,
+      "code_content": "def list_intersection(lst1, lst2):\n    lst3 = [value for value in lst1 if value in lst2]\n    return lst3\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [
+        "METHODOLOGY\\Q2PD\\scripts\\q2_predict_dysbiosis.py/calculate_index"
+      ],
+      "reference_who": [],
+      "special_reference_type": []
+    },
+    {
+      "type": "FunctionDef",
+      "name": "calculate_index",
+      "md_content": [],
+      "code_start_line": 24,
+      "code_end_line": 334,
+      "params": [
+        "table",
+        "pathways_stratified",
+        "pathways_unstratified",
+        "mode"
+      ],
+      "have_return": true,
+      "code_content": "def calculate_index(table, pathways_stratified, pathways_unstratified, mode):\n    \n    core = list(pd.read_csv(\"data/core_functions.txt\", sep=\"\\t\").iloc[:,0])\n    positive_pairs = list(pd.read_csv(\"data/positive_pairs.txt\", sep=\"\\t\").iloc[:,0])\n    if mode == \"no_taxonomy\":\n        ml_model = joblib.load(\"data/q2_pd_model_no_gmhi.pkl\")\n\n\n        # Keep rows as samples, columns as taxonomical species names\n        table_df = table\n        pathways_stratified_df = pathways_stratified\n        pathways_unstratified_df = pathways_unstratified\n\n\n        sample_list = list_intersection(list(table_df.columns),list(pathways_unstratified_df.columns))\n        sample_list = list_intersection(sample_list,list(pathways_stratified_df.columns))\n        params_df = pd.DataFrame(columns=[\"Sample\",\"GMHI_good\",\"GMHI_bad\",\"Frac_of_core_functions_among_all\",\"Frac_of_core_functions_found\",\"Species_found_together\",\"Contributions_per_species\"])\n        sample_col = []\n        gupta_good_col = []\n        gupta_bad_col = []\n        frac_core_fun_col = []\n        frac_core_found_col = []\n        spec_found_tog_col = []\n        contr_per_spec_col = []\n        func_count = []\n        \n        for sample in sample_list:\n            sample_row = []\n            try:\n                print(sample)\n                sample_taxonomy = table_df[sample]\n                sample_paths_strat = pathways_stratified_df[sample]\n                sample_paths_unstrat = pathways_unstratified_df[sample]\n\n                sample_paths_unstrat_cumsum = pd.DataFrame(data = list(sample_paths_unstrat), columns=['sample'], index=sample_paths_unstrat.index).sort_values(by='sample', ascending=True)\n                sample_paths_unstrat_cumsum['cumsum'] = sample_paths_unstrat_cumsum['sample'].cumsum()\n                sample_paths_unstrat_cumsum = sample_paths_unstrat_cumsum.loc[sample_paths_unstrat_cumsum['cumsum'] > 0]\n                sample_paths_unstrat = sample_paths_unstrat_cumsum.loc[sample_paths_unstrat_cumsum['cumsum'] > 0.001].drop('cumsum', axis=1)\n                \n                sample_paths_strat_cumsum = pd.DataFrame(data = list(sample_paths_strat), columns=['sample'], index=sample_paths_strat.index).sort_values(by='sample', ascending=True)\n                sample_paths_strat_cumsum['cumsum'] = sample_paths_strat_cumsum['sample'].cumsum()\n                sample_paths_strat_cumsum = sample_paths_strat_cumsum.loc[sample_paths_strat_cumsum['cumsum'] > 0]\n                sample_paths_strat = sample_paths_strat_cumsum.loc[sample_paths_strat_cumsum['cumsum'] > 0.0001].drop('cumsum', axis=1)\n                \n                \n                sample_taxonomy_cumsum = pd.DataFrame(data = table_df[sample])\n                sample_taxonomy_cumsum.columns=['sample']\n                sample_taxonomy_cumsum = sample_taxonomy_cumsum.sort_values(by='sample', ascending=True)\n                sample_taxonomy_cumsum['cumsum'] = sample_taxonomy_cumsum['sample'].cumsum()\n                sample_taxonomy_cumsum = sample_taxonomy_cumsum.loc[sample_taxonomy_cumsum['cumsum'] != 0]\n                sample_taxonomy_cumsum = sample_taxonomy_cumsum.loc[sample_taxonomy_cumsum['cumsum'] > 0.1].drop('cumsum', axis=1)\n                sample_taxonomy_cumsum.columns = [sample]\n                sample_taxonomy = sample_taxonomy_cumsum[sample]\n                \n                \n                # Calculate index\n                \n                # fraction of core functions found, fraction of core functions among all functions\n                core_found = 0\n                for c in core:\n                    if c in list(sample_paths_unstrat[sample_paths_unstrat > 0].index):\n                        core_found += 1\n                core_functions_fraction_in_all = core_found/len(sample_paths_unstrat[sample_paths_unstrat > 0].index)\n                core_functions_found = core_found/len(core)\n                ##\n                sample_row.append(sample)\n                \n                if core_functions_fraction_in_all > 0:\n                    sample_row.append(core_functions_fraction_in_all)\n                else:\n                    sample_row.append(0)\n                if core_functions_found > 0:\n                    sample_row.append(core_functions_found)\n                else:\n                    sample_row.append(0)\n                \n                # Common occurrence of species positively correlated in health in at least 2/3 studies (fraction)\n                pairs_count = 0\n                for pair in positive_pairs:\n                    if pair.split(\"+\")[0] in list(sample_taxonomy.index) and pair.split(\"+\")[1] in list(sample_taxonomy.index):\n                        if sample_taxonomy.loc[pair.split(\"+\")[0]] > 0 and sample_taxonomy.loc[pair.split(\"+\")[1]] > 0:\n                            pairs_count += 1\n                pairs_frac = pairs_count/len(positive_pairs)\n                sample_row.append(pairs_frac)\n                \n                # Average number of contributions to all functions per species\n                \n                all_species = list(sample_taxonomy.index)\n                contributions_count = []\n                for a in all_species:\n                    tmp = sample_paths_strat[sample_paths_strat.index.str.contains(a)]\n                    tmp = tmp[tmp > 0]\n                    contributions_count.append(tmp.shape[0])\n                pathway_contributions_per_species = np.mean(contributions_count)\n                contributions_count_nonneg = []\n                for b in contributions_count:\n                    if b > 0:\n                        contributions_count_nonneg.append(b)\n                if len(contributions_count_nonneg) > 0:\n                    pathway_contributions_per_species_nonneg = np.mean(contributions_count_nonneg)\n                    if pathway_contributions_per_species_nonneg > 0:\n                        sample_row.append(pathway_contributions_per_species_nonneg)\n                    else:\n                        sample_row.append(1)\n                else:\n                    sample_row.append(1)\n                    \n                \n                ## Merging all\n                \n                if len(sample_row) == 5:\n                \n                    sample_col.append(sample_row[0])\n                    frac_core_fun_col.append(sample_row[1])\n                    #print(frac_core_fun_col)\n                    frac_core_found_col.append(sample_row[2])\n                    #print(frac_core_found_col)\n                    spec_found_tog_col.append(sample_row[3])\n                    #print(spec_found_tog_col)\n                    contr_per_spec_col.append(sample_row[4])\n                    \n            except:\n                pass\n        \n        params_df = pd.DataFrame()\n        params_df['Sample'] = sample_col\n        params_df[\"Frac_of_core_functions_among_all\"] = frac_core_fun_col\n        params_df[\"Frac_of_core_functions_found\"] = frac_core_found_col\n        params_df[\"Species_found_together\"] = spec_found_tog_col\n        params_df[\"Contributions_per_species\"] = contr_per_spec_col\n        \n        preds = ml_model.predict_proba(params_df.iloc[:,1:].values)\n        scores_pred = []\n        for a in list(preds):\n            scores_pred.append(a[1])\n        \n        \n        scores_pred_df = pd.DataFrame()\n        scores_pred_df['SampleID'] = list(params_df['Sample'])\n        scores_pred_df['Score'] = scores_pred\n        scores_pred_df = scores_pred_df.set_index('SampleID')\n        \n        score_df = scores_pred_df['Score']\n        score_df.name = \"Dysbiosis_score\"\n        \n        \n    else:\n        ml_model = joblib.load(\"data/q2_pd_model.pkl\")\n        # Keep rows as samples, columns as taxonomical species names\n        table_df = table\n        pathways_stratified_df = pathways_stratified\n        pathways_unstratified_df = pathways_unstratified\n\n\n        sample_list = list_intersection(list(table_df.columns),list(pathways_unstratified_df.columns))\n        sample_list = list_intersection(sample_list,list(pathways_stratified_df.columns))\n        params_df = pd.DataFrame(columns=[\"Sample\",\"GMHI_good\",\"GMHI_bad\",\"Frac_of_core_functions_among_all\",\"Frac_of_core_functions_found\",\"Species_found_together\",\"Contributions_per_species\"])\n        sample_col = []\n        gupta_good_col = []\n        gupta_bad_col = []\n        frac_core_fun_col = []\n        frac_core_found_col = []\n        spec_found_tog_col = []\n        contr_per_spec_col = []\n        func_count = []\n        \n        for sample in sample_list:\n            sample_row = []\n            try:\n                print(sample)\n                sample_taxonomy = table_df[sample]\n                sample_paths_strat = pathways_stratified_df[sample]\n                sample_paths_unstrat = pathways_unstratified_df[sample]\n\n                sample_paths_unstrat_cumsum = pd.DataFrame(data = list(sample_paths_unstrat), columns=['sample'], index=sample_paths_unstrat.index).sort_values(by='sample', ascending=True)\n                sample_paths_unstrat_cumsum['cumsum'] = sample_paths_unstrat_cumsum['sample'].cumsum()\n                sample_paths_unstrat_cumsum = sample_paths_unstrat_cumsum.loc[sample_paths_unstrat_cumsum['cumsum'] > 0]\n                sample_paths_unstrat = sample_paths_unstrat_cumsum.loc[sample_paths_unstrat_cumsum['cumsum'] > 0.001].drop('cumsum', axis=1)\n                \n                sample_paths_strat_cumsum = pd.DataFrame(data = list(sample_paths_strat), columns=['sample'], index=sample_paths_strat.index).sort_values(by='sample', ascending=True)\n                sample_paths_strat_cumsum['cumsum'] = sample_paths_strat_cumsum['sample'].cumsum()\n                sample_paths_strat_cumsum = sample_paths_strat_cumsum.loc[sample_paths_strat_cumsum['cumsum'] > 0]\n                sample_paths_strat = sample_paths_strat_cumsum.loc[sample_paths_strat_cumsum['cumsum'] > 0.0001].drop('cumsum', axis=1)\n                \n                \n                sample_taxonomy_cumsum = pd.DataFrame(data = table_df[sample])\n                sample_taxonomy_cumsum.columns=['sample']\n                sample_taxonomy_cumsum = sample_taxonomy_cumsum.sort_values(by='sample', ascending=True)\n                sample_taxonomy_cumsum['cumsum'] = sample_taxonomy_cumsum['sample'].cumsum()\n                sample_taxonomy_cumsum = sample_taxonomy_cumsum.loc[sample_taxonomy_cumsum['cumsum'] != 0]\n                sample_taxonomy_cumsum = sample_taxonomy_cumsum.loc[sample_taxonomy_cumsum['cumsum'] > 0.1].drop('cumsum', axis=1)\n                sample_taxonomy_cumsum.columns = [sample]\n                sample_taxonomy = sample_taxonomy_cumsum[sample]\n                \n                \n                # Calculate index\n                \n                # Gupta species found\n                gupta_good_species = ['Alistipes_senegalensis','Bacteroidales_bacterium_ph8','Bifidobacterium_adolescentis','Bifidobacterium_angulatum','Bifidobacterium_catenulatum','Lachnospiraceae_bacterium_8_1_57FAA','Sutterella_wadsworthensis']\n                gupta_bad_species = ['Anaerotruncus_colihominis','Atopobium_parvulum','Bifidobacterium_dentium','Blautia_producta','candidate_division_TM7_single_cell_isolate_TM7c','Clostridiales_bacterium_1_7_47FAA','Clostridium_asparagiforme','Clostridium_bolteae','Clostridium_citroniae','Clostridium_clostridioforme','Clostridium_hathewayi','Clostridium_nexile','Clostridium_ramosum','Clostridium_symbiosum','Eggerthella_lenta','Erysipelotrichaceae_bacterium_2_2_44A','Flavonifractor_plautii','Fusobacterium_nucleatum','Gemella_morbillorum','Gemella_sanguinis','Granulicatella_adiacens','Holdemania_filiformis','Klebsiella_pneumoniae','Lachnospiraceae_bacterium_1_4_56FAA','Lachnospiraceae_bacterium_2_1_58FAA','Lachnospiraceae_bacterium_3_1_57FAA_CT1','Lachnospiraceae_bacterium_5_1_57FAA','Lachnospiraceae_bacterium_9_1_43BFAA','Lactobacillus_salivarius','Peptostreptococcus_stomatis','Ruminococcaceae_bacterium_D16','Ruminococcus_gnavus','Solobacterium_moorei','Streptococcus_anginosus','Streptococcus_australis','Streptococcus_gordonii','Streptococcus_infantis','Streptococcus_mitis_oralis_pneumoniae','Streptococcus_sanguinis','Streptococcus_vestibularis','Subdoligranulum_sp_4_3_54A2FAA','Subdoligranulum_variabile','Veillonella_atypica'] \n                \n                gupta_good = 0\n                gupta_bad = 0\n\n                for c in gupta_good_species:\n                    if c in list(sample_taxonomy[sample_taxonomy > 0].index):\n                        gupta_good += 1\n                        \n                for c in gupta_bad_species:\n                    if c in list(sample_taxonomy[sample_taxonomy > 0].index):\n                        gupta_bad += 1\n                        \n                sample_row.append(sample)\n                sample_row.append(gupta_good)\n                sample_row.append(gupta_bad)\n                \n                # fraction of core functions found, fraction of core functions among all functions\n                core_found = 0\n                for c in core:\n                    if c in list(sample_paths_unstrat[sample_paths_unstrat > 0].index):\n                        core_found += 1\n                core_functions_fraction_in_all = core_found/len(sample_paths_unstrat[sample_paths_unstrat > 0].index)\n                core_functions_found = core_found/len(core)\n                ##\n                if core_functions_fraction_in_all > 0:\n                    sample_row.append(core_functions_fraction_in_all)\n                else:\n                    sample_row.append(0)\n                if core_functions_found > 0:\n                    sample_row.append(core_functions_found)\n                else:\n                    sample_row.append(0)\n                \n                # Common occurrence of species positively correlated in health in at least 2/3 studies (fraction)\n                pairs_count = 0\n                for pair in positive_pairs:\n                    if pair.split(\"+\")[0] in list(sample_taxonomy.index) and pair.split(\"+\")[1] in list(sample_taxonomy.index):\n                        if sample_taxonomy.loc[pair.split(\"+\")[0]] > 0 and sample_taxonomy.loc[pair.split(\"+\")[1]] > 0:\n                            pairs_count += 1\n                pairs_frac = pairs_count/len(positive_pairs)\n                sample_row.append(pairs_frac)\n                \n                # Average number of contributions to all functions per species\n                \n                all_species = list(sample_taxonomy.index)\n                contributions_count = []\n                for a in all_species:\n                    tmp = sample_paths_strat[sample_paths_strat.index.str.contains(a)]\n                    tmp = tmp[tmp > 0]\n                    contributions_count.append(tmp.shape[0])\n                pathway_contributions_per_species = np.mean(contributions_count)\n                contributions_count_nonneg = []\n                for b in contributions_count:\n                    if b > 0:\n                        contributions_count_nonneg.append(b)\n                if len(contributions_count_nonneg) > 0:\n                    pathway_contributions_per_species_nonneg = np.mean(contributions_count_nonneg)\n                    if pathway_contributions_per_species_nonneg > 0:\n                        sample_row.append(pathway_contributions_per_species_nonneg)\n                    else:\n                        sample_row.append(1)\n                else:\n                    sample_row.append(1)\n                    \n                \n                ## Merging all\n\n                if len(sample_row) == 7:\n                    \n                    sample_col.append(sample_row[0])\n                    #print(sample_col)\n                    gupta_good_col.append(sample_row[1])\n                    #print(gupta_good_col)\n                    gupta_bad_col.append(sample_row[2])\n                    #print(gupta_bad_col)\n                    frac_core_fun_col.append(sample_row[3])\n                    #print(frac_core_fun_col)\n                    frac_core_found_col.append(sample_row[4])\n                    #print(frac_core_found_col)\n                    spec_found_tog_col.append(sample_row[5])\n                    #print(spec_found_tog_col)\n                    contr_per_spec_col.append(sample_row[6])\n                    \n            except:\n                pass\n\n        params_df['Sample'] = sample_col\n        params_df[\"GMHI_good\"] = gupta_good_col\n        params_df[\"GMHI_bad\"] = gupta_bad_col\n        params_df[\"Frac_of_core_functions_among_all\"] = frac_core_fun_col\n        params_df[\"Frac_of_core_functions_found\"] = frac_core_found_col\n        params_df[\"Species_found_together\"] = spec_found_tog_col\n        params_df[\"Contributions_per_species\"] = contr_per_spec_col\n\n        preds = ml_model.predict_proba(params_df.iloc[:,1:].values)\n        scores_pred = []\n        for a in list(preds):\n            scores_pred.append(a[1])\n        \n        \n        scores_pred_df = pd.DataFrame()\n        scores_pred_df['SampleID'] = list(params_df['Sample'])\n        scores_pred_df['Score'] = scores_pred\n        scores_pred_df = scores_pred_df.set_index('SampleID')\n        \n        score_df = scores_pred_df['Score']\n        score_df.name = \"Dysbiosis_score\"\n        \n\n\n    return score_df",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [
+        "METHODOLOGY\\Q2PD\\scripts\\.ipynb_checkpoints\\run_q2_predict_dysbiosis-checkpoint.py",
+        "METHODOLOGY\\Q2PD\\scripts\\run_q2_predict_dysbiosis.py"
+      ],
+      "reference_who": [
+        "METHODOLOGY\\Q2PD\\scripts\\q2_predict_dysbiosis.py/list_intersection"
+      ],
+      "special_reference_type": [
+        false
+      ]
+    }
+  ],
+  "METHODOLOGY\\Q2PD\\scripts\\run_q2_predict_dysbiosis.py": [],
+  "METHODOLOGY\\Q2PD\\scripts\\split_stratified_table.py": [
+    {
+      "type": "FunctionDef",
+      "name": "split_line",
+      "md_content": [],
+      "code_start_line": 22,
+      "code_end_line": 27,
+      "params": [
+        "line"
+      ],
+      "have_return": true,
+      "code_content": "def split_line(line):\n    \"\"\"\n    Split the table line into data tokens\n    \"\"\"\n    \n    return line.split(COLUMN_DELIMITER)\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [
+        "METHODOLOGY\\Q2PD\\scripts\\split_stratified_table.py/split_table"
+      ],
+      "reference_who": [],
+      "special_reference_type": []
+    },
+    {
+      "type": "FunctionDef",
+      "name": "split_table",
+      "md_content": [],
+      "code_start_line": 29,
+      "code_end_line": 103,
+      "params": [
+        "input",
+        "output"
+      ],
+      "have_return": true,
+      "code_content": "def split_table(input,output):\n    \"\"\"\n    Split stratified table\n    \"\"\"\n    \n    # name the two output files\n    input_file_split = os.path.basename(input).split(\".\")\n    if input_file_split[-1] in [\"bz2\", \"gz\"]:\n        input_file_name=\".\".join(input_file_split[:-2])\n        input_file_extension=\".\"+input_file_split[-2]\n    else:\n        input_file_name=\".\".join(input_file_split[:-1])\n        input_file_extension=\".\"+input_file_split[-1]        \n    \n    # check for biom output files (based on input file format)\n    biom=False\n    if input_file_extension == util.BIOM_FILE_EXTENSION:\n        biom=True\n    \n    output_stratified = os.path.join(output, input_file_name + \"_stratified\" + input_file_extension)\n    output_unstratified = os.path.join(output, input_file_name + \"_unstratified\" + input_file_extension)\n    \n    # try to open the output files\n    if biom: \n        output_stratified_rows = []\n        output_unstratified_rows = []\n    else:\n        try:\n            output_stratified_handle = open(output_stratified, \"w\")\n        except EnvironmentError:\n            sys.exit(\"Unable to open output file for writing: \" + output_stratified)\n    \n        try:\n            output_unstratified_handle = open(output_unstratified, \"w\")\n        except EnvironmentError:\n            sys.exit(\"Unable to open output file for writing: \" + output_unstratified)\n    \n    # read the input file\n    readlines=util.gzip_bzip2_biom_open_readlines(input)    \n    header=next(readlines)\n    \n    # if this is a biom file, there could be a comment line before the header\n    if \"Constructed from biom file\" in header:\n        header=next(readlines)\n        \n    # write the header to both output files\n    if biom:\n        output_stratified_rows.append(split_line(header))\n        output_unstratified_rows.append(split_line(header))\n    else:\n        output_stratified_handle.write(header+\"\\n\")\n        output_unstratified_handle.write(header+\"\\n\")\n        \n    for line in readlines:\n        if STRATIFICATION_DELIMITER in line:\n            if biom:\n                output_stratified_rows.append(split_line(line))\n            else:\n                output_stratified_handle.write(line+\"\\n\")\n        else:\n            if biom:\n                output_unstratified_rows.append(split_line(line))\n            else:\n                output_unstratified_handle.write(line+\"\\n\")\n        \n    if biom:\n        # write the two biom output files\n        util.write_biom(output_stratified, iter(output_stratified_rows))\n        util.write_biom(output_unstratified, iter(output_unstratified_rows))\n    else:                \n        # close the output files\n        output_stratified_handle.close()\n        output_unstratified_handle.close()\n    \n    return output_stratified, output_unstratified\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [
+        "METHODOLOGY\\Q2PD\\scripts\\split_stratified_table.py/main"
+      ],
+      "reference_who": [
+        "METHODOLOGY\\Q2PD\\scripts\\split_stratified_table.py/split_line"
+      ],
+      "special_reference_type": [
+        false
+      ]
+    },
+    {
+      "type": "FunctionDef",
+      "name": "parse_arguments",
+      "md_content": [],
+      "code_start_line": 105,
+      "code_end_line": 122,
+      "params": [
+        "args"
+      ],
+      "have_return": true,
+      "code_content": "def parse_arguments(args):\n    \"\"\" \n    Parse the arguments from the user\n    \"\"\"\n    \n    parser = argparse.ArgumentParser(\n        description= \"Split stratified table\\n\",\n        formatter_class=argparse.RawTextHelpFormatter)\n    parser.add_argument(\n        \"-i\",\"--input\",\n        help=\"the stratified input table (tsv, tsv.gzip, tsv.bzip2, or biom format)\\n\",\n        required=True)\n    parser.add_argument(\n        \"-o\",\"--output\",\n        help=\"the output folder\\n\",\n        required=True)\n\n    return parser.parse_args()\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [
+        "METHODOLOGY\\Q2PD\\scripts\\split_stratified_table.py/main"
+      ],
+      "reference_who": [],
+      "special_reference_type": []
+    },
+    {
+      "type": "FunctionDef",
+      "name": "main",
+      "md_content": [],
+      "code_start_line": 125,
+      "code_end_line": 145,
+      "params": [],
+      "have_return": false,
+      "code_content": "def main():\n    # Parse arguments from command line\n    args=parse_arguments(sys.argv)\n    \n    input=os.path.abspath(args.input)\n    output=os.path.abspath(args.output)\n    \n    if not os.path.isfile(input):\n        sys.exit(\"The input file provided can not be found.\" + \n            \"  Please enter a new file.\")\n\n    # if output folder does not exist, then create\n    if not os.path.isdir(output):\n        try:\n            os.makedirs(output)\n        except EnvironmentError:\n            sys.exit(\"ERROR: Unable to create output directory: \" + output)\n    \n    output_stratified, output_unstratified = split_table(args.input,args.output)\n    \n    print(\"Split stratified tables created:\\n\" + \"\\n\".join([output_stratified, output_unstratified]))\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [],
+      "reference_who": [
+        "METHODOLOGY\\Q2PD\\scripts\\split_stratified_table.py/split_table",
+        "METHODOLOGY\\Q2PD\\scripts\\split_stratified_table.py/parse_arguments"
+      ],
+      "special_reference_type": [
+        false,
+        false
+      ]
+    }
+  ],
+  "METHODOLOGY\\Q2PD\\scripts\\.ipynb_checkpoints\\run_q2_predict_dysbiosis-checkpoint.py": [],
+  "METHODOLOGY\\Q2PD\\scripts\\supplementary_files\\2_calculate_q2pd_parameters.py": [
+    {
+      "type": "FunctionDef",
+      "name": "list_intersection",
+      "md_content": [],
+      "code_start_line": 15,
+      "code_end_line": 17,
+      "params": [
+        "lst1",
+        "lst2"
+      ],
+      "have_return": true,
+      "code_content": "def list_intersection(lst1, lst2):\n    lst3 = [value for value in lst1 if value in lst2]\n    return lst3\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [
+        "METHODOLOGY\\Q2PD\\scripts\\supplementary_files\\2_calculate_q2pd_parameters.py/calculate_index"
+      ],
+      "reference_who": [],
+      "special_reference_type": []
+    },
+    {
+      "type": "FunctionDef",
+      "name": "calculate_index",
+      "md_content": [],
+      "code_start_line": 19,
+      "code_end_line": 168,
+      "params": [
+        "table",
+        "pathways_stratified",
+        "pathways_unstratified"
+      ],
+      "have_return": true,
+      "code_content": "def calculate_index(table, pathways_stratified, pathways_unstratified):\n    \n    core = list(pd.read_csv(\"Q2PD_data/core_functions.txt\", sep=\"\\t\").iloc[:,0])\n    positive_pairs = list(pd.read_csv(\"Q2PD_data/positive_pairs.txt\", sep=\"\\t\").iloc[:,0])\n\n    # Keep rows as samples, columns as taxonomical species names\n    table_df = table\n    pathways_stratified_df = pathways_stratified\n    pathways_unstratified_df = pathways_unstratified\n\n\n    sample_list = list_intersection(list(table_df.columns),list(pathways_unstratified_df.columns))\n    sample_list = list_intersection(sample_list,list(pathways_stratified_df.columns))\n    params_df = pd.DataFrame(columns=[\"Sample\",\"GMHI_good\",\"GMHI_bad\",\"Frac_of_core_functions_among_all\",\"Frac_of_core_functions_found\",\"Species_found_together\",\"Contributions_per_species\"])\n    sample_col = []\n    gupta_good_col = []\n    gupta_bad_col = []\n    frac_core_fun_col = []\n    frac_core_found_col = []\n    spec_found_tog_col = []\n    contr_per_spec_col = []\n    func_count = []\n    \n    for sample in sample_list:\n        sample_row = []\n        try:\n            print(sample)\n            sample_taxonomy = table_df[sample]\n            sample_paths_strat = pathways_stratified_df[sample]\n            sample_paths_unstrat = pathways_unstratified_df[sample]\n\n            sample_paths_unstrat_cumsum = pd.DataFrame(data = list(sample_paths_unstrat), columns=['sample'], index=sample_paths_unstrat.index).sort_values(by='sample', ascending=True)\n            sample_paths_unstrat_cumsum['cumsum'] = sample_paths_unstrat_cumsum['sample'].cumsum()\n            sample_paths_unstrat_cumsum = sample_paths_unstrat_cumsum.loc[sample_paths_unstrat_cumsum['cumsum'] > 0]\n            sample_paths_unstrat = sample_paths_unstrat_cumsum.loc[sample_paths_unstrat_cumsum['cumsum'] > 0.001].drop('cumsum', axis=1)\n            \n            sample_paths_strat_cumsum = pd.DataFrame(data = list(sample_paths_strat), columns=['sample'], index=sample_paths_strat.index).sort_values(by='sample', ascending=True)\n            sample_paths_strat_cumsum['cumsum'] = sample_paths_strat_cumsum['sample'].cumsum()\n            sample_paths_strat_cumsum = sample_paths_strat_cumsum.loc[sample_paths_strat_cumsum['cumsum'] > 0]\n            sample_paths_strat = sample_paths_strat_cumsum.loc[sample_paths_strat_cumsum['cumsum'] > 0.0001].drop('cumsum', axis=1)\n            \n            \n            sample_taxonomy_cumsum = pd.DataFrame(data = table_df[sample])\n            sample_taxonomy_cumsum.columns=['sample']\n            sample_taxonomy_cumsum = sample_taxonomy_cumsum.sort_values(by='sample', ascending=True)\n            sample_taxonomy_cumsum['cumsum'] = sample_taxonomy_cumsum['sample'].cumsum()\n            sample_taxonomy_cumsum = sample_taxonomy_cumsum.loc[sample_taxonomy_cumsum['cumsum'] != 0]\n            sample_taxonomy_cumsum = sample_taxonomy_cumsum.loc[sample_taxonomy_cumsum['cumsum'] > 0.1].drop('cumsum', axis=1)\n            sample_taxonomy_cumsum.columns = [sample]\n            sample_taxonomy = sample_taxonomy_cumsum[sample]\n            \n            \n            # Calculate index\n            \n            # Gupta species found\n            gupta_good_species = ['Alistipes_senegalensis','Bacteroidales_bacterium_ph8','Bifidobacterium_adolescentis','Bifidobacterium_angulatum','Bifidobacterium_catenulatum','Lachnospiraceae_bacterium_8_1_57FAA','Sutterella_wadsworthensis']\n            gupta_bad_species = ['Anaerotruncus_colihominis','Atopobium_parvulum','Bifidobacterium_dentium','Blautia_producta','candidate_division_TM7_single_cell_isolate_TM7c','Clostridiales_bacterium_1_7_47FAA','Clostridium_asparagiforme','Clostridium_bolteae','Clostridium_citroniae','Clostridium_clostridioforme','Clostridium_hathewayi','Clostridium_nexile','Clostridium_ramosum','Clostridium_symbiosum','Eggerthella_lenta','Erysipelotrichaceae_bacterium_2_2_44A','Flavonifractor_plautii','Fusobacterium_nucleatum','Gemella_morbillorum','Gemella_sanguinis','Granulicatella_adiacens','Holdemania_filiformis','Klebsiella_pneumoniae','Lachnospiraceae_bacterium_1_4_56FAA','Lachnospiraceae_bacterium_2_1_58FAA','Lachnospiraceae_bacterium_3_1_57FAA_CT1','Lachnospiraceae_bacterium_5_1_57FAA','Lachnospiraceae_bacterium_9_1_43BFAA','Lactobacillus_salivarius','Peptostreptococcus_stomatis','Ruminococcaceae_bacterium_D16','Ruminococcus_gnavus','Solobacterium_moorei','Streptococcus_anginosus','Streptococcus_australis','Streptococcus_gordonii','Streptococcus_infantis','Streptococcus_mitis_oralis_pneumoniae','Streptococcus_sanguinis','Streptococcus_vestibularis','Subdoligranulum_sp_4_3_54A2FAA','Subdoligranulum_variabile','Veillonella_atypica'] \n            \n            gupta_good = 0\n            gupta_bad = 0\n\n            for c in gupta_good_species:\n                if c in list(sample_taxonomy[sample_taxonomy > 0].index):\n                    gupta_good += 1\n                    \n            for c in gupta_bad_species:\n                if c in list(sample_taxonomy[sample_taxonomy > 0].index):\n                    gupta_bad += 1\n                    \n            sample_row.append(sample)\n            sample_row.append(gupta_good)\n            sample_row.append(gupta_bad)\n            \n            # fraction of core functions found, fraction of core functions among all functions\n            core_found = 0\n            for c in core:\n                if c in list(sample_paths_unstrat[sample_paths_unstrat > 0].index):\n                    core_found += 1\n            core_functions_fraction_in_all = core_found/len(sample_paths_unstrat[sample_paths_unstrat > 0].index)\n            core_functions_found = core_found/len(core)\n            ##\n            if core_functions_fraction_in_all > 0:\n                sample_row.append(core_functions_fraction_in_all)\n            else:\n                sample_row.append(0)\n            if core_functions_found > 0:\n                sample_row.append(core_functions_found)\n            else:\n                sample_row.append(0)\n            \n            # Common occurrence of species positively correlated in health in at least 2/3 studies (fraction)\n            pairs_count = 0\n            for pair in positive_pairs:\n                if pair.split(\"+\")[0] in list(sample_taxonomy.index) and pair.split(\"+\")[1] in list(sample_taxonomy.index):\n                    if sample_taxonomy.loc[pair.split(\"+\")[0]] > 0 and sample_taxonomy.loc[pair.split(\"+\")[1]] > 0:\n                        pairs_count += 1\n            pairs_frac = pairs_count/len(positive_pairs)\n            sample_row.append(pairs_frac)\n            \n            # Average number of contributions to all functions per species\n            \n            all_species = list(sample_taxonomy.index)\n            contributions_count = []\n            for a in all_species:\n                tmp = sample_paths_strat[sample_paths_strat.index.str.contains(a)]\n                tmp = tmp[tmp > 0]\n                contributions_count.append(tmp.shape[0])\n            pathway_contributions_per_species = np.mean(contributions_count)\n            contributions_count_nonneg = []\n            for b in contributions_count:\n                if b > 0:\n                    contributions_count_nonneg.append(b)\n            pathway_contributions_per_species_nonneg = np.mean(contributions_count_nonneg)\n            if pathway_contributions_per_species_nonneg > 0:\n                sample_row.append(pathway_contributions_per_species_nonneg)\n            else:\n                sample_row.append(1)\n                \n            \n            ## Merging all\n\n            if len(sample_row) == 7:\n                \n                sample_col.append(sample_row[0])\n                #print(sample_col)\n                gupta_good_col.append(sample_row[1])\n                #print(gupta_good_col)\n                gupta_bad_col.append(sample_row[2])\n                #print(gupta_bad_col)\n                frac_core_fun_col.append(sample_row[3])\n                #print(frac_core_fun_col)\n                frac_core_found_col.append(sample_row[4])\n                #print(frac_core_found_col)\n                spec_found_tog_col.append(sample_row[5])\n                #print(spec_found_tog_col)\n                contr_per_spec_col.append(sample_row[6])\n                \n        except:\n            pass\n\n    params_df['Sample'] = sample_col\n    params_df[\"GMHI_good\"] = gupta_good_col\n    params_df[\"GMHI_bad\"] = gupta_bad_col\n    params_df[\"Frac_of_core_functions_among_all\"] = frac_core_fun_col\n    params_df[\"Frac_of_core_functions_found\"] = frac_core_found_col\n    params_df[\"Species_found_together\"] = spec_found_tog_col\n    params_df[\"Contributions_per_species\"] = contr_per_spec_col\n\n\n    return params_df\n",
+      "name_column": 4,
+      "item_status": "doc_has_not_been_generated",
+      "who_reference_me": [],
+      "reference_who": [
+        "METHODOLOGY\\Q2PD\\scripts\\supplementary_files\\2_calculate_q2pd_parameters.py/list_intersection"
+      ],
+      "special_reference_type": [
+        false
+      ]
+    }
+  ]
+}
