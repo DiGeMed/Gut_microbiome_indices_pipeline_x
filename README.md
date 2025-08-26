@@ -1,4 +1,4 @@
-# Quantifiable Assessment Of Gut Microbiome <img src="gut_microbiome_logo.png" alt="Gut Microbiome Logo" width="150" height="150"/>
+# Quantifiable Assessment Of Gut Microbiome <img src="gut_microbiome_logo.png" alt="Gut Microbiome Logo" width="200" height="200"/>
 
 ## In this project entitled “Quantifiable Assessment of Gut Microbiome,” a comprehensive approach was undertaken to develop and evaluate microbiome health indices using the curated MetagenomicData resource.
 
@@ -95,7 +95,7 @@ The project is organized as follows:
 
 -   **Pipeline Flowchart:**
 
-    ![[***Health Indices Flowchart***]{.underline}](Flowchart_Health_Indices.png)
+    ![[***Health Indices Flowchart***]{.underline}](RESULTS/Flowchart_Health_Indices.png)
 
 -   **Inputs:**\
     Species abundance tables, clinical metadata.
@@ -169,8 +169,6 @@ The project is organized as follows:
     -   
 
         ## Finally, run q2pd_evaluation_plots_and_metrics to get the evaluation plots and table.
-        
-------------------------------------------------------------------
 
 ### 2. `PPT/`
 
@@ -178,7 +176,7 @@ The project is organized as follows:
 
 -   **CANVA LINK**
 
-    -   Contains the Link to the Presentation in CANVA Platform.
+    -   Contains the Link to the Presentation in the CANVA Platform.
 
 ------------------------------------------------------------------------
 
@@ -224,6 +222,12 @@ For questions, issues, or collaboration, please contact:\
 
 ------------------------------------------------------------------------
 
+## License
+
+Specify the license terms if applicable.
+
+------------------------------------------------------------------------
+
 *This README was generated to provide clear guidance for users and collaborators. Fill in details in each section to ensure completeness and clarity.*
 
 *Last updated: 2025-08-24 23:19:28*\
@@ -234,7 +238,7 @@ Automated update to README.md file.
 *Last updated: 2025-08-25 11:47:53*\
 Automated update to README.md file.
 
----
-*Last updated: 2025-08-25 12:31:49*  
-Automated update to README.md file.
+------------------------------------------------------------------------
 
+*Last updated: 2025-08-25 12:31:49*\
+Automated update to README.md file.
