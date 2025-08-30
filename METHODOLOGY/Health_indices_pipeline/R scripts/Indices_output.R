@@ -10,7 +10,8 @@ AB_M<-read_abundance_matrix(file_path = "Metaphalan_csv_files/validation_abundan
 
 #indices calculation
 df_score<-data.frame("Jaccard"=Jaccard_Index(AB_M),"Shannon"=diversity(AB_M),"HACK_Top_17_score"=hack_top_17(AB_M),"GMHI_score"=GMHI(AB_M),"Dysbiosis_score"=dysbiosis_score(AB_M),
-                     "Kendall_uniqueness_score"=kendall_uniqueness(AB_M),"GMHI_HACK_score"=GMHI_hack_top_17(AB_M),"Simpson"=diversity(AB_M,index = "simpson"))
+                     "Kendall_uniqueness_score"=kendall_uniqueness(AB_M),"GMHI_HACK_score"=GMHI_hack_top_17(AB_M),
+                     "Simpson"=diversity(AB_M,index = "simpson"),"Bray_Curtis"=BrayCurtis_Index(AB_M))
 
 #merging metadata of group, metadata_cols can be changed according to your column name sample ids and type groups(both control and diseased)
 df_score_Subject<-join_metadata(score_df = df_score,
